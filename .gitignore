@@ -1,0 +1,25 @@
+# Operating system junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor settings (keep the shared workspace settings, ignore the rest)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+
+# Build output, if a bundler is ever added
+dist/
+build/
+node_modules/
