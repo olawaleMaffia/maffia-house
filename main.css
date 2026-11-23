@@ -24,6 +24,7 @@ body {
     color: var(--ink);
     font-size: 16px;
     line-height: 1.6;
+    overflow-x: hidden;
 }
 
 a {
@@ -1148,6 +1149,31 @@ a:focus-visible {
 }
 
 @media (max-width: 600px) {
+    img {
+        max-width: 100%;
+    }
+
+    .button,
+    .header-cta,
+    .card-action,
+    .spin-button,
+    .quick-questions button,
+    .promo-row button,
+    .chat-whatsapp,
+    .assistant-form button {
+        min-height: 44px;
+    }
+
+    .brand-name {
+        max-width: 175px;
+    }
+
+    .header-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     .shop-header {
         min-height: 76px;
         padding-left: 6vw;
@@ -1196,6 +1222,12 @@ a:focus-visible {
     .hero-visual {
         min-height: 320px;
         margin-top: 3px;
+    }
+
+    .hero-visual img {
+        width: min(92%, 430px);
+        max-height: 300px;
+        object-fit: contain;
     }
 
     .hero-visual::before {
@@ -1259,8 +1291,36 @@ a:focus-visible {
         padding-bottom: 75px;
     }
 
+    .spin-copy h2 {
+        font-size: clamp(42px, 12vw, 58px);
+        overflow-wrap: anywhere;
+    }
+
+    .spin-copy,
+    .spin-game,
+    .spin-result {
+        min-width: 0;
+        width: 100%;
+    }
+
     .wheel-wrap {
-        width: min(300px, 78vw);
+        width: min(280px, 82vw);
+        max-width: 280px;
+    }
+
+    .wheel-label {
+        width: 68px;
+        font-size: 9px;
+    }
+
+    .wheel-center {
+        width: 52px;
+        height: 52px;
+    }
+
+    .spin-button {
+        width: min(280px, 82vw);
+        max-width: 100%;
     }
 
     .floating-spin {
@@ -1287,6 +1347,16 @@ a:focus-visible {
         right: 12px;
         bottom: 70px;
         width: calc(100vw - 24px);
+        max-height: calc(100vh - 170px);
+    }
+
+    .assistant-messages {
+        height: min(220px, 32vh);
+        max-height: 220px;
+    }
+
+    .quick-questions {
+        -webkit-overflow-scrolling: touch;
     }
 
     .routes-copy h2 {
@@ -1309,6 +1379,66 @@ a:focus-visible {
         order: 3;
         width: 100%;
         margin: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .site-header {
+        gap: 8px;
+    }
+
+    .brand-name {
+        max-width: 145px;
+        font-size: 15px;
+    }
+
+    .brand-mark {
+        width: 36px;
+        height: 36px;
+    }
+
+    .header-cta {
+        min-height: 44px;
+        padding: 0 12px;
+    }
+
+    .hero-actions {
+        gap: 12px;
+    }
+
+    .hero-actions .button,
+    .hero-actions .text-link {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .section-heading h2,
+    .routes-copy h2 {
+        overflow-wrap: anywhere;
+    }
+
+    .promo-row {
+        flex-wrap: wrap;
+    }
+
+    .promo-row code,
+    .promo-row button {
+        max-width: 100%;
+    }
+
+    .shop-grid img {
+        height: auto;
+        max-height: 260px;
+        object-fit: cover;
+    }
+
+    .floating-spin {
+        max-width: calc(100vw - 28px);
+    }
+
+    .assistant-bubble {
+        max-width: 145px;
     }
 }
 
