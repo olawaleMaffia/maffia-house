@@ -111,11 +111,11 @@
                     <div class="wheel-wrap">
                         <span class="wheel-pointer" aria-hidden="true"></span>
                         <div class="prize-wheel" id="prize-wheel" aria-label="Prize wheel">
-                            <span class="wheel-label label-one">FREE<br>DELIVERY</span>
-                            <span class="wheel-label label-two">5%<br>OFF</span>
-                            <span class="wheel-label label-three">10%<br>OFF</span>
-                            <span class="wheel-label label-four">FREE<br>GIFT</span>
-                            <span class="wheel-label label-five">TRY<br>AGAIN</span>
+                            <span class="wheel-slice" style="--i: 0"><span class="wheel-label">FREE<br>DELIVERY</span></span>
+                            <span class="wheel-slice" style="--i: 1"><span class="wheel-label">5%<br>OFF</span></span>
+                            <span class="wheel-slice" style="--i: 2"><span class="wheel-label">10%<br>OFF</span></span>
+                            <span class="wheel-slice" style="--i: 3"><span class="wheel-label">FREE<br>GIFT</span></span>
+                            <span class="wheel-slice" style="--i: 4"><span class="wheel-label">TRY<br>AGAIN</span></span>
                             <span class="wheel-center" aria-hidden="true">MH</span>
                         </div>
                     </div>
@@ -209,14 +209,6 @@
             const promoCode = document.getElementById("promo-code");
             const copyPromo = document.getElementById("copy-promo");
 
-            const prizes = [
-                { name: "Free Delivery (Lagos)", code: "SPINFREE" },
-                { name: "5% Off", code: "SPIN5" },
-                { name: "10% Off", code: "SPIN10" },
-                { name: "Free Gift", code: "SPINGIFT" },
-                { name: "Try Again", code: "" }
-            ];
-
             function confettiBurst() {
                 const colors = ["#ff7448", "#f7f5ef", "#7fd1d1", "#ffd166"];
                 for (let i = 0; i < 70; i += 1) {
@@ -236,23 +228,40 @@
             let currentRotation = 0;
             let isSpinning = false;
 
-            function performSpin(isExtraSpin = false) {
+            async function performSpin(isExtraSpin = false) {
                 if (isSpinning) return;
 
                 isSpinning = true;
-                const prize = prizes[Math.floor(Math.random() * prizes.length)];
-                const extraRotation = 360 * 5 + Math.floor(Math.random() * 360);
-                currentRotation += extraRotation;
-
                 spinPrize.textContent = isExtraSpin ? "Extra spin in progress..." : "Spinning...";
                 spinButton.disabled = true;
                 spinButton.textContent = "Good luck...";
                 promoRow.hidden = true;
-                prizeWheel.classList.add("spin-is-active");
-                prizeWheel.style.transition = "transform 5s cubic-bezier(.12,.65,.12,1)";
-                prizeWheel.style.transform = `rotate(${currentRotation}deg)`;
+                let requestFailed = false;
 
-                setTimeout(() => {
+                try {
+                    const response = await fetch("/api/spin", { method: "POST" });
+                    if (!response.ok) throw new Error(`Prize request failed (${response.status})`);
+                    const prize = await response.json();
+                    if (
+                        !prize ||
+                        typeof prize.name !== "string" ||
+                        typeof prize.code !== "string" ||
+                        !Number.isInteger(prize.index) ||
+                        prize.index < 0 ||
+                        prize.index > 4
+                    ) {
+                        throw new Error("Prize response was invalid");
+                    }
+
+                    const targetRotation = (360 - prize.index * 72) % 360;
+                    const extraRotation = 360 * 5 + ((targetRotation - currentRotation % 360 + 360) % 360);
+                    currentRotation += extraRotation;
+                    prizeWheel.classList.add("spin-is-active");
+                    prizeWheel.style.transition = "transform 5s cubic-bezier(.12,.65,.12,1), --wheel-rot 5s cubic-bezier(.12,.65,.12,1)";
+                    prizeWheel.style.setProperty("--wheel-rot", `${currentRotation}deg`);
+                    prizeWheel.style.transform = `rotate(${currentRotation}deg)`;
+
+                    await new Promise((resolve) => setTimeout(resolve, 5000));
                     prizeWheel.classList.remove("spin-is-active");
 
                     if (prize.name === "Try Again") {
@@ -260,11 +269,9 @@
                         spinButton.textContent = "Extra spin...";
                         spinButton.disabled = true;
 
-                        setTimeout(() => {
-                            isSpinning = false;
-                            performSpin(true);
-                        }, 2000);
-                        return;
+                        await new Promise((resolve) => setTimeout(resolve, 2000));
+                        isSpinning = false;
+                        return performSpin(true);
                     }
 
                     spinPrize.textContent = prize.name;
@@ -272,12 +279,17 @@
                     promoRow.hidden = false;
                     confettiBurst();
 
-                    setTimeout(() => {
-                        isSpinning = false;
-                        spinButton.disabled = false;
-                        spinButton.textContent = "Spin Again!";
-                    }, 2000);
-                }, 5000);
+                    await new Promise((resolve) => setTimeout(resolve, 2000));
+                } catch (error) {
+                    console.error("Could not retrieve a prize:", error);
+                    spinPrize.textContent = "Could not pick a prize. Please try again.";
+                    spinButton.textContent = "Try Again";
+                    requestFailed = true;
+                }
+
+                isSpinning = false;
+                spinButton.disabled = false;
+                if (!requestFailed) spinButton.textContent = "Spin Again!";
             }
 
             spinButton.addEventListener("click", () => performSpin(false));

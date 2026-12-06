@@ -1,3 +1,9 @@
+@property --wheel-rot {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+}
+
 :root {
     color-scheme: dark;
     --ink: #f7f5ef;
@@ -710,6 +716,7 @@ a:focus-visible {
 }
 
 .prize-wheel {
+    --wheel-rot: 0deg;
     position: relative;
     width: 100%;
     height: 100%;
@@ -725,6 +732,7 @@ a:focus-visible {
             #735f83 288deg 360deg
         );
     box-shadow: 0 24px 55px rgba(0, 0, 0, .32);
+    transition: transform 5s cubic-bezier(.12, .65, .12, 1), --wheel-rot 5s cubic-bezier(.12, .65, .12, 1);
 }
 
 .prize-wheel.spin-is-active {
@@ -733,22 +741,30 @@ a:focus-visible {
         0 0 34px rgba(255, 116, 72, .48);
 }
 
+.wheel-slice {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    transform: rotate(calc(var(--i) * 72deg + 36deg));
+}
+
 .wheel-label {
     position: absolute;
+    top: 19%;
+    left: 50%;
     z-index: 2;
-    width: 82px;
+    width: 6.2em;
     color: #fff;
     font-size: 10px;
     font-weight: 800;
-    line-height: 1.2;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
     text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    transform: translate(-50%, -50%) rotate(calc((var(--i) * -72deg) - 36deg - var(--wheel-rot)));
 }
-
-.label-one { top: 15%; left: 50%; transform: translateX(-50%) rotate(0deg); }
-.label-two { top: 39%; right: 8%; transform: rotate(72deg); }
-.label-three { right: 18%; bottom: 10%; transform: rotate(144deg); }
-.label-four { left: 13%; bottom: 14%; transform: rotate(216deg); }
-.label-five { top: 35%; left: 4%; transform: rotate(288deg); }
 
 .wheel-center {
     position: absolute;
@@ -759,7 +775,7 @@ a:focus-visible {
     height: 58px;
     display: grid;
     place-items: center;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) rotate(calc(-1 * var(--wheel-rot)));
     border: 4px solid #f7f5ef;
     border-radius: 50%;
     background: var(--night);
@@ -1309,7 +1325,7 @@ a:focus-visible {
     }
 
     .wheel-label {
-        width: 68px;
+        width: 6.4em;
         font-size: 9px;
     }
 
